@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10151f">
+  <meta name="description" content="Fast League of Legends matchup and draft assistant for Akali, Katarina, and Thresh.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>DraftEdge — LoL Matchup Assistant</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">DE</span><div><strong>DraftEdge</strong><small>League matchup assistant</small></div></div>
+    <div class="patch" id="patchLabel">Loading patch…</div>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow">YOUR CHAMPION POOL</div>
+      <h1>Go into lane<br><em>with a plan.</em></h1>
+      <p>Fast matchup notes, rune decisions, and draft-specific strategy for your three champions.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><div><span class="step">01</span><h2>Your pick</h2></div><span class="hint">Choose your champion</span></div>
+      <div class="champ-tabs" role="group" aria-label="Your champion">
+        <button class="champ-tab active" data-own="Akali">Akali <small>MID</small></button>
+        <button class="champ-tab" data-own="Katarina">Katarina <small>MID</small></button>
+        <button class="champ-tab" data-own="Thresh">Thresh <small>SUPPORT</small></button>
+      </div>
+      <div class="field-row">
+        <label for="laneOpponent">Lane opponent <span>Optional but recommended</span></label>
+        <div class="search-wrap">
+          <input id="laneOpponent" type="search" autocomplete="off" placeholder="Type a champion name…">
+          <div class="suggestions" id="laneSuggestions"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><div><span class="step">02</span><h2>Enemy team</h2></div><span class="hint">Add picks as they lock in</span></div>
+      <div class="enemy-grid" id="enemyGrid"></div>
+      <div class="field-row compact">
+        <label for="enemySearch">Add enemy champion</label>
+        <div class="search-wrap">
+          <input id="enemySearch" type="search" autocomplete="off" placeholder="Search champion…">
+          <div class="suggestions" id="enemySuggestions"></div>
+        </div>
+      </div>
+      <div class="selected-count" id="selectedCount">0 of 5 enemy champions selected</div>
+      <button class="text-button" id="clearDraft" type="button">Clear enemy team</button>
+    </section>
+
+    <section class="panel action-panel">
+      <div>
+        <div class="eyebrow">MATCHUP INTELLIGENCE</div>
+        <h2>Build my game plan</h2>
+        <p>Combine your lane matchup with the enemy team's crowd control, damage, and engage threats.</p>
+      </div>
+      <button class="primary" id="analyzeBtn">Analyze draft <span>↗</span></button>
+    </section>
+
+    <section class="results" id="results" hidden aria-live="polite">
+      <div class="results-head"><div><div class="eyebrow">YOUR PRE-GAME BRIEF</div><h2 id="resultTitle">Akali vs. matchup</h2></div><button class="text-button" id="editDraft">Edit draft</button></div>
+      <div class="result-grid">
+        <article class="result-card"><div class="card-kicker">RUNE PLAN</div><h3 id="runeTitle">Rune decision</h3><div id="runeBody"></div></article>
+        <article class="result-card"><div class="card-kicker">LANE TRADING</div><h3>How to approach lane</h3><div id="tradeBody"></div></article>
+        <article class="result-card"><div class="card-kicker">DRAFT THREATS</div><h3>What can punish you</h3><div id="threatBody"></div></article>
+        <article class="result-card"><div class="card-kicker">GAME PLAN</div><h3>How to win fights</h3><div id="strategyBody"></div></article>
+      </div>
+      <p class="disclaimer" id="guideStatus">Guidance is strategic, not live win-rate or pick-rate data.</p>
+    </section>
+
+    <footer>
+      <span>DraftEdge · Early access prototype</span>
+      <span>Champion roster and patch label load from Riot Data Dragon when online.</span>
+    </footer>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>
