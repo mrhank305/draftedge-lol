@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10151f">
   <meta name="description" content="Fast League of Legends matchup and draft assistant for Akali, Katarina, and Thresh.">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <title>DraftEdge — LoL Matchup Assistant</title>
 </head>
@@ -64,11 +64,14 @@
 
     <section class="results" id="results" hidden aria-live="polite">
       <div class="results-head"><div><div class="eyebrow">YOUR PRE-GAME BRIEF</div><h2 id="resultTitle">Akali vs. matchup</h2></div><button class="text-button" id="editDraft">Edit draft</button></div>
-      <div class="result-grid">
-        <article class="result-card"><div class="card-kicker">RUNE PLAN</div><h3 id="runeTitle">Rune decision</h3><div id="runeBody"></div></article>
-        <article class="result-card"><div class="card-kicker">LANE TRADING</div><h3>How to approach lane</h3><div id="tradeBody"></div></article>
-        <article class="result-card"><div class="card-kicker">DRAFT THREATS</div><h3>What can punish you</h3><div id="threatBody"></div></article>
-        <article class="result-card"><div class="card-kicker">GAME PLAN</div><h3>How to win fights</h3><div id="strategyBody"></div></article>
+      <article class="quick-read"><div class="card-kicker">QUICK READ</div><p id="quickRead">Your key matchup reminder will appear here.</p></article>
+      <div class="guide-accordions">
+        <details class="guide-section" open><summary>Rune strategy</summary><div id="runeBody"></div></details>
+        <details class="guide-section"><summary>Lane plan &amp; trading</summary><div id="tradeBody"></div></details>
+        <details class="guide-section"><summary>Abilities to respect</summary><div id="respectBody"></div></details>
+        <details class="guide-section"><summary>Kill windows</summary><div id="killBody"></div></details>
+        <details class="guide-section"><summary>Teamfight strategy</summary><div id="strategyBody"></div></details>
+        <details class="guide-section"><summary>Full-draft threats</summary><div id="threatBody"></div></details>
       </div>
       <p class="disclaimer" id="guideStatus">Guidance is strategic, not live win-rate or pick-rate data.</p>
     </section>
