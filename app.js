@@ -100,6 +100,26 @@ function draftPriority(own,enemies){
  const advice=own==="Thresh"?(groups[3][1].length>=2?"Default to protecting your carry; keep Flay and lantern available until the dive commits.":"Look for picks when enemy peel is spent; keep an exit for your carry."):(groups[0][1].length>=3?"Delay entry until the most reliable lockdown is committed. Do not spend mobility just to reach the frontline.":groups[1][1].length?"Force defensive cooldowns before committing to a carry.":"Look for isolated carries and side angles; avoid unnecessary frontline damage.");
  return "<p><strong>Draft priority:</strong> "+safe(advice)+"</p>"+visible.map(([label,n])=>"<p><strong>"+safe(label)+":</strong> "+safe(n.join(", "))+"</p>").join("");
 }
+function summonerAdvice(own,lane,enemies){
+ const healing=["Aatrox","Briar","Dr. Mundo","Fiora","Illaoi","Nasus","Olaf","Soraka","Swain","Sylas","Vladimir","Warwick","Yuumi","Zac"];
+ const sustain=enemies.filter(n=>healing.includes(n));
+ const tough=["Anivia","Azir","Cassiopeia","Galio","Hwei","Jayce","Lissandra","Malzahar","Orianna","Syndra","Taliyah","Veigar","Vel'Koz","Vex","Viktor","Xerath","Ziggs","Zoe","Akshan"];
+ let spell,why,alt;
+ if(own==="Thresh"){
+ const poke=["Caitlyn","Ashe","Varus","Ezreal","Jhin","Miss Fortune","Karma","Lux","Zyra","Xerath","Vel'Koz","Seraphine","Sona","Milio"];
+ const pressure=enemies.filter(n=>poke.includes(n)).length;
+ const dive=enemies.filter(n=>known[n]?.tags?.includes("assassin")||known[n]?.tags?.includes("engage")).length;
+ spell=(pressure>=2||dive>=3)&&!["Soraka","Yuumi"].includes(lane)?"Heal":"Ignite";
+ why=spell==="Heal"?"Protect your carry through poke or committed dive; use the movement speed to reposition.":"Increase early all-in pressure and reduce enemy healing.";
+ alt=spell==="Heal"?"Ignite if your ADC already takes Heal or your lane has reliable kill pressure.":"Heal if your ADC does not take it and surviving enemy pressure matters more than kills.";
+ }else{
+ spell=!lane||tough.includes(lane)?"Teleport":"Ignite";
+ why=spell==="Teleport"?"Preserve tempo and recover difficult waves; avoid forcing low-probability kills.":"Punish short kill windows and increase early solo-kill pressure.";
+ if(spell==="Ignite"&&sustain.length)why+=" Grievous Wounds also helps against "+sustain.join(", ")+".";
+ alt=spell==="Teleport"?"Ignite if you expect reliable solo-kill windows or need early healing reduction.":"Teleport if the lane becomes attritional or you prioritize side-lane tempo.";
+ }
+ return '<div class="callout"><strong>Summoner spells: Flash + '+spell+'</strong><p>'+safe(why)+'</p><p><strong>Alternative:</strong> '+safe(alt)+'</p></div>';
+}
 function exactRunes(own,lane,enemies){
   const durable=["Aatrox","Amumu","Braum","Camille","Cho\u0027Gath","Darius","Dr. Mundo","Garen","Gragas","Illaoi","Jarvan IV","Jax","K\u0027Sante","Maokai","Mordekaiser","Nasus","Olaf","Rammus","Renekton","Sejuani","Sett","Shen","Sion","Skarner","Swain","Tahm Kench","Taric","Trundle","Udyr","Volibear","Warwick","Wukong","Xin Zhao","Yorick","Zac"]; const tanks=enemies.filter(n=>known[n]?.tags?.includes("tank")||durable.includes(n)).length;
   const poke=["Vex","Syndra","Malzahar","Lissandra","Annie","Xerath","Lux","Orianna","Viktor","Hwei","Azir","Vel'Koz","Ziggs","Cassiopeia"].includes(lane);
@@ -211,7 +231,7 @@ function analyze(){
   const guide=own==="Akali"?akaliGuides[lane]:own==="Katarina"?katarinaGuides[lane]:threshGuides[lane];
   $("#resultTitle").textContent=`${own} vs. ${lane||"unknown lane matchup"}`;
   $("#quickRead").textContent=guide?guide.quick:own==="Akali"?"Use short trades, preserve an exit tool, and commit after the opponent's key control spell is used.":own==="Katarina"?"Track enemy interrupts before entering; your reset window starts after the first target falls.":"Choose whether this draft needs you to engage or peel, then save the right tool for that job.";
-  $("#runeBody").innerHTML=exactRunes(own,lane,enemies);
+  $("#runeBody").innerHTML=exactRunes(own,lane,enemies)+summonerAdvice(own,lane,enemies);
   $("#tradeBody").innerHTML=guide?safe(guide.trade):`<p>${safe(genericLane)}</p><ul>${laneTips.map(x=>`<li>${safe(x)}</li>`).join("")}</ul>`;
   $("#tradeBody").innerHTML+=tacticalExtras(own,lane,enemies);if(own==="Thresh")$("#tradeBody").innerHTML+=botPairAdvice(lane,enemies);
   $("#respectBody").innerHTML=guide?safe(guide.respect):`<ul>${danger.map(x=>`<li>${safe(x)}</li>`).join("")}</ul>`;
