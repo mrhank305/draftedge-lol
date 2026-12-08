@@ -88,6 +88,18 @@ function setupSearch(inputSel,boxSel,onPick,exclude=()=>[]){
   document.addEventListener("click",e=>{if(!e.target.closest(".search-wrap"))box.classList.remove("open");});
 }
 function setOwn(name){state.own=name;$$("[data-own]").forEach(b=>b.classList.toggle("active",b.dataset.own===name));}
+const reducibleCC=new Set(["Ahri","Amumu","Anivia","Annie","Ashe","Bard","Braum","Cassiopeia","Elise","Evelynn","Fiddlesticks","Galio","Irelia","Jax","Jhin","Karma","Kennen","LeBlanc","Leona","Lillia","Lissandra","Lulu","Lux","Maokai","Morgana","Nasus","Neeko","Nocturne","Pantheon","Pyke","Rammus","Renekton","Riven","Ryze","Sejuani","Seraphine","Shen","Sona","Syndra","Taric","Twisted Fate","Udyr","Varus","Veigar","Vex","Viego","Viktor","Volibear","Xayah","Xerath","Zilean","Zoe","Zyra"]);
+function draftPriority(own,enemies){
+ const groups=[
+ ["Entry blockers",enemies.filter(n=>known[n]?.tags?.some(t=>["suppression","antiDash","hardCC","displacement"].includes(t)))],
+ ["Kill denial",enemies.filter(n=>known[n]?.tags?.some(t=>["peel","antiDive"].includes(t)))],
+ ["Potential carry targets",enemies.filter(n=>adcNotes[n]||known[n]?.tags?.includes("immobile"))],
+ ["Dive threats",enemies.filter(n=>known[n]?.tags?.some(t=>["assassin","engage"].includes(t)))]
+ ];
+ const visible=groups.filter(([label,n])=>n.length&&(own==="Thresh"||label!=="Dive threats"));
+ const advice=own==="Thresh"?(groups[3][1].length>=2?"Default to protecting your carry; keep Flay and lantern available until the dive commits.":"Look for picks when enemy peel is spent; keep an exit for your carry."):(groups[0][1].length>=3?"Delay entry until the most reliable lockdown is committed. Do not spend mobility just to reach the frontline.":groups[1][1].length?"Force defensive cooldowns before committing to a carry.":"Look for isolated carries and side angles; avoid unnecessary frontline damage.");
+ return "<p><strong>Draft priority:</strong> "+safe(advice)+"</p>"+visible.map(([label,n])=>"<p><strong>"+safe(label)+":</strong> "+safe(n.join(", "))+"</p>").join("");
+}
 function exactRunes(own,lane,enemies){
   const durable=["Aatrox","Amumu","Braum","Camille","Cho\u0027Gath","Darius","Dr. Mundo","Garen","Gragas","Illaoi","Jarvan IV","Jax","K\u0027Sante","Maokai","Mordekaiser","Nasus","Olaf","Rammus","Renekton","Sejuani","Sett","Shen","Sion","Skarner","Swain","Tahm Kench","Taric","Trundle","Udyr","Volibear","Warwick","Wukong","Xin Zhao","Yorick","Zac"]; const tanks=enemies.filter(n=>known[n]?.tags?.includes("tank")||durable.includes(n)).length;
   const poke=["Vex","Syndra","Malzahar","Lissandra","Annie","Xerath","Lux","Orianna","Viktor","Hwei","Azir","Vel'Koz","Ziggs","Cassiopeia"].includes(lane);
@@ -97,13 +109,13 @@ function exactRunes(own,lane,enemies){
   const precision=(key)=>["Precision",key,own==="Akali"?"Presence of Mind":"Triumph",own==="Akali"?"Legend: Haste":"Legend: Alacrity","Last Stand"];
   const domination=["Domination","Electrocute","Sudden Impact","Grisly Mementos","Ultimate Hunter"];
   const page=(primary,secondary,shards)=>'<p><strong>'+primary[0]+' — '+primary[1]+'</strong><br>'+primary.slice(2).join(' · ')+'</p><p><strong>'+secondary[0]+' — Secondary</strong><br>'+secondary.slice(1).join(' · ')+'</p><p><strong>Stat shards</strong><br>'+shards.join(' · ')+'</p>';
-  const lockdown=enemies.filter(n=>known[n]?.tags?.includes("hardCC")).length; const shards=["Adaptive Force","Adaptive Force",lockdown>=3?"Tenacity and Slow Resist":poke||melee?"Flat Health":"Scaling Health"];
+  const lockdown=enemies.filter(n=>reducibleCC.has(n)).length; const shards=["Adaptive Force","Adaptive Force",lockdown>=3?"Tenacity and Slow Resist":poke||melee?"Flat Health":"Scaling Health"];
   let main,alt,why,condition;
   if(own==="Thresh"){
     const guardian=["Resolve","Guardian","Font of Life",supportPoke?"Second Wind":"Bone Plating","Revitalize"];
     const aftershock=["Resolve","Aftershock","Font of Life",supportPoke?"Second Wind":"Bone Plating","Unflinching"];
     const secondary=["Inspiration","Hextech Flashtraption","Cosmic Insight"];
-    const ss=["Ability Haste","Scaling Health",enemies.filter(n=>known[n]?.tags?.includes("hardCC")).length>=3?"Tenacity and Slow Resist":"Flat Health"];
+    const ss=["Ability Haste","Scaling Health",enemies.filter(n=>reducibleCC.has(n)).length>=3?"Tenacity and Slow Resist":"Flat Health"];
     main=page(supportPoke?guardian:aftershock,secondary,ss);alt=page(supportPoke?aftershock:guardian,secondary,ss);
     why=supportPoke?"Guardian protects your carry against repeated pressure.":"Aftershock gives durability when your crowd control starts a fight.";
     condition=supportPoke?"Use Aftershock if you can reliably force engages.":"Use Guardian when protecting your carry matters more than initiating.";
@@ -205,7 +217,7 @@ function analyze(){
   $("#respectBody").innerHTML=guide?safe(guide.respect):`<ul>${danger.map(x=>`<li>${safe(x)}</li>`).join("")}</ul>`;
   $("#killBody").textContent=guide?guide.kill:"Look for a window after the opponent spends a key defensive or crowd-control cooldown. Avoid committing without an exit route.";
   $("#strategyBody").innerHTML=guide?safe(guide.team):`<ul>${plan.map(x=>`<li>${safe(x)}</li>`).join("")}</ul>`;
-  $("#threatBody").innerHTML=`<ul>${danger.map(x=>`<li>${safe(x)}</li>`).join("")}</ul>${enemies.filter(n=>known[n]?.note||known[n]?.lane).map(n=>`<p><strong>${safe(n)}</strong>: ${safe(known[n].note||known[n].lane)}</p>`).join("")}${enemies.length?`<div class="callout">Enemy picks: ${safe(enemies.join(", "))}</div>`:""}`;
+  $("#threatBody").innerHTML=draftPriority(own,enemies)+`<ul>${danger.map(x=>`<li>${safe(x)}</li>`).join("")}</ul>${enemies.filter(n=>known[n]?.note||known[n]?.lane).map(n=>`<p><strong>${safe(n)}</strong>: ${safe(known[n].note||known[n].lane)}</p>`).join("")}${enemies.length?`<div class="callout">Enemy picks: ${safe(enemies.join(", "))}</div>`:""}`;
   if(own==="Thresh"){const adcs=enemies.filter(n=>adcNotes[n]);if(adcs.length)$("#strategyBody").innerHTML+="<p><strong>Potential enemy bot carry</strong></p>"+adcs.map(n=>"<p><strong>"+safe(n)+":</strong> "+safe(adcNotes[n])+"</p>").join("");}
   
   const missing=enemies.filter(n=>!known[n]);if(missing.length)$("#threatBody").innerHTML+="<p>Threat profile not yet curated: "+safe(missing.join(", "))+"</p>";
