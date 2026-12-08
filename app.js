@@ -114,7 +114,7 @@ function setupSearch(inputSel,boxSel,onPick,exclude=()=>[]){
   input.addEventListener("focus",show);
   document.addEventListener("click",e=>{if(!e.target.closest(".search-wrap"))box.classList.remove("open");});
 }
-function setOwn(name){state.own=name;$("[data-own]").forEach(b=>b.classList.toggle("active",b.dataset.own===name));}
+function setOwn(name){state.own=name;$$("[data-own]").forEach(b=>b.classList.toggle("active",b.dataset.own===name));renderMidComparison();}
 const reducibleCC=new Set(["Ahri","Amumu","Anivia","Annie","Ashe","Bard","Braum","Cassiopeia","Elise","Evelynn","Fiddlesticks","Galio","Irelia","Jax","Jhin","Karma","Kennen","LeBlanc","Leona","Lillia","Lissandra","Lulu","Lux","Maokai","Morgana","Nasus","Neeko","Nocturne","Pantheon","Pyke","Rammus","Renekton","Riven","Ryze","Sejuani","Seraphine","Shen","Sona","Syndra","Taric","Twisted Fate","Udyr","Varus","Veigar","Vex","Viego","Viktor","Volibear","Xayah","Xerath","Zilean","Zoe","Zyra"]);
 function draftPriority(own,enemies){
  const groups=[
