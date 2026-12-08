@@ -17,11 +17,7 @@
   </header>
 
   <main class="shell">
-    <section class="intro">
-      <div class="eyebrow">YOUR CHAMPION POOL</div>
-      <h1>Go into lane<br><em>with a plan.</em></h1>
-      <p>Fast matchup notes, rune decisions, and draft-specific strategy for your three champions.</p>
-    </section>
+    
 
     <section class="panel">
       <div class="section-head"><div><span class="step">01</span><h2>Your pick</h2></div><span class="hint">Choose your champion</span></div>
@@ -47,21 +43,14 @@
       <button class="text-button" id="clearDraft" type="button">Clear enemy team</button>
     </section>
 
-    <section class="panel action-panel">
-      <div>
-        <div class="eyebrow">MATCHUP INTELLIGENCE</div>
-        <h2>Build my game plan</h2>
-        <p>Use your marked lane opponent for matchup advice and all five picks for full-draft strategy.</p>
-      </div>
-      <button class="primary" id="analyzeBtn">Analyze draft <span>↗</span></button>
-    </section>
+    <section class="panel action-panel"><button class="primary" id="analyzeBtn">Analyze draft <span>↗</span></button></section>
 
     <section class="results" id="results" hidden aria-live="polite">
       <div class="results-head"><div><div class="eyebrow">YOUR PRE-GAME BRIEF</div><h2 id="resultTitle">Akali vs. matchup</h2></div><button class="text-button" id="editDraft">Edit draft</button></div>
       <article class="quick-read"><div class="card-kicker">QUICK READ</div><p id="quickRead">Your key matchup reminder will appear here.</p></article>
       <div class="guide-accordions">
-        <details class="guide-section" open><summary>Rune strategy</summary><div id="runeBody"></div></details>
-        <details class="guide-section"><summary>Lane plan &amp; trading</summary><div id="tradeBody"></div></details>
+        <details class="guide-section" open><summary>Recommended runes</summary><div id="runeBody"></div></details>
+        <details class="guide-section" open><summary>Lane plan &amp; trading</summary><div id="tradeBody"></div></details>
         <details class="guide-section"><summary>Abilities to respect</summary><div id="respectBody"></div></details>
         <details class="guide-section"><summary>Kill windows</summary><div id="killBody"></div></details>
         <details class="guide-section"><summary>Teamfight strategy</summary><div id="strategyBody"></div></details>
@@ -71,7 +60,7 @@
     </section>
 
     <footer>
-      <span>DraftEdge · Early access prototype</span>
+      <span>DraftEdge · Personal matchup assistant</span>
       <span>Champion roster and patch label load from Riot Data Dragon when online.</span>
     </footer>
   </main>
