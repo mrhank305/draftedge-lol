@@ -86,7 +86,7 @@ function setupSearch(inputSel,boxSel,onPick,exclude=()=>[]){
 }
 function setOwn(name){state.own=name;$$("[data-own]").forEach(b=>b.classList.toggle("active",b.dataset.own===name));}
 function exactRunes(own,lane,enemies){
-  const tanks=enemies.filter(n=>known[n]?.tags?.includes("tank")).length;
+  const durable=["Aatrox","Amumu","Braum","Camille","Cho\u0027Gath","Darius","Dr. Mundo","Garen","Gragas","Illaoi","Jarvan IV","Jax","K\u0027Sante","Maokai","Mordekaiser","Nasus","Olaf","Rammus","Renekton","Sejuani","Sett","Shen","Sion","Skarner","Swain","Tahm Kench","Taric","Trundle","Udyr","Volibear","Warwick","Wukong","Xin Zhao","Yorick","Zac"]; const tanks=enemies.filter(n=>known[n]?.tags?.includes("tank")||durable.includes(n)).length;
   const poke=["Vex","Syndra","Malzahar","Lissandra","Annie","Xerath","Lux","Orianna","Viktor","Hwei","Azir","Vel'Koz","Ziggs","Cassiopeia"].includes(lane);
   const melee=["Zed","Fizz","Yasuo","Yone","Akali","Katarina","Talon","Galio","Irelia","Sylas","Pantheon"].includes(lane);
   const supportPoke=["Morgana","Lulu","Janna","Lux","Zyra","Karma","Nami","Seraphine","Xerath","Vel'Koz"].includes(lane)||enemies.some(n=>["Caitlyn","Varus","Ashe","Miss Fortune"].includes(n));
@@ -105,14 +105,14 @@ function exactRunes(own,lane,enemies){
     why=supportPoke?"Guardian protects your carry against repeated pressure.":"Aftershock gives durability when your crowd control starts a fight.";
     condition=supportPoke?"Use Aftershock if you can reliably force engages.":"Use Guardian when protecting your carry matters more than initiating.";
   }else{
-    const sustain=own==="Akali"&&poke;
+    const sustain=own==="Akali"&&["Vex","Syndra","Orianna","Viktor","Hwei","Azir","Xerath","Vel\u0027Koz","Ziggs","Cassiopeia","Anivia","Jayce","Akshan"].includes(lane);
     const extended=tanks>=2||["Galio","Yasuo","Yone","Sylas","Irelia","Akali"].includes(lane);
     const key=sustain?"Fleet Footwork":extended?"Conqueror":"Electrocute";
-    const secondary=resolve;
+    const secondary=key==="Conqueror"&&!poke&&!melee?["Domination","Sudden Impact","Relentless Hunter"]:resolve;
     main=page(key==="Electrocute"?domination:precision(key),secondary,shards);
-    const alternative=key==="Conqueror"?"Electrocute":"Conqueror";
-    alt=page(alternative==="Electrocute"?domination:precision(alternative),secondary,shards);
-    why=key==="Fleet Footwork"?"Prioritize sustain against ranged lane pressure.":key==="Conqueror"?"Favor extended fights against durable targets.":"Punish short openings with burst damage.";
+    const alternative=key==="Conqueror"?"Electrocute":key==="Fleet Footwork"&&tanks<2?"Electrocute":"Conqueror";
+    alt=page(alternative==="Electrocute"?domination:precision(alternative),resolve,shards);
+    why=key==="Fleet Footwork"?(tanks>=2?"Lane survival takes priority, but Conqueror is the stronger extended-fight alternative into multiple durable enemies.":"Prioritize sustain against repeated ranged lane pressure."):key==="Conqueror"?"Favor extended fights against durable targets.":"Punish short openings with burst damage.";
     condition=alternative==="Conqueror"?"Switch to Conqueror if extended skirmishes or multiple durable enemies matter more than lane burst.":"Switch to Electrocute if the enemy draft is mostly squishy and short burst windows decide fights.";
   }
   return '<p><strong>Recommended rune page</strong></p>'+main+'<p>'+why+'</p><details><summary>Alternative rune page</summary><p>'+condition+'</p>'+alt+'</details>';
@@ -145,6 +145,22 @@ function tacticalExtras(own,lane,enemies){
  const gate=cooldownKeys[lane];
  return gate?'<p><strong>Trade around:</strong> '+safe(gate)+'</p>':'';
 }
+akaliGuides["Anivia"]={"quick":"Avoid Q stun and track egg before committing.","trade":"Q from the side of the wave; punish missed Q before she can zone you with R.","respect":"Q stun, W wall, passive egg","kill":"Punish missed Q with a short trade; all-in only if egg and jungle position allow.","team":"Enter from outside her storm and wall angles."};
+katarinaGuides["Anivia"]={"quick":"Avoid Q stun and track egg before committing.","trade":"Farm with Q; Shunpo sideways away from Q and leave her storm quickly.","respect":"Q stun, W wall, passive egg","kill":"Punish missed Q with a short trade; all-in only if egg and jungle position allow.","team":"Enter from outside her storm and wall angles."};
+akaliGuides["Xerath"]={"quick":"Preserve health until his stun misses.","trade":"Use shroud movement to vary Q dodge angles; punish E misses with a short trade.","respect":"E stun, W slow","kill":"After E misses, close distance from an angle; avoid chasing under tower.","team":"Flank from fog; avoid walking through his poke."};
+katarinaGuides["Xerath"]={"quick":"Preserve health until his stun misses.","trade":"Farm with Q and use E to dodge stun, not blindly close distance.","respect":"E stun, W slow","kill":"After E misses, close distance from an angle; avoid chasing under tower.","team":"Flank from fog; avoid walking through his poke."};
+akaliGuides["Hwei"]={"quick":"Track his shared crowd-control cooldown.","trade":"Trade after EQ fear or EW root is spent; avoid his QE zone.","respect":"E fear/root/pull, R slow","kill":"Punish after an E spell is used; avoid prolonged trades in his damage zones.","team":"Approach after his E is spent, from outside narrow chokes."};
+katarinaGuides["Hwei"]={"quick":"Track his shared crowd-control cooldown.","trade":"Use dagger exits to avoid QE and wait for E spells before committing.","respect":"E fear/root/pull, R slow","kill":"Punish after an E spell is used; avoid prolonged trades in his damage zones.","team":"Approach after his E is spent, from outside narrow chokes."};
+akaliGuides["Ekko"]={"quick":"Deny his third passive stack and track his shadow.","trade":"Q spacing after his Q; avoid the returning projectile and W zone.","respect":"W stun, passive burst, R rewind","kill":"Commit after his R is spent or his shadow is far from safety.","team":"Do not chase his rewind into fog; switch targets if needed."};
+katarinaGuides["Ekko"]={"quick":"Deny his third passive stack and track his shadow.","trade":"Trade after his E or Q is spent; Shunpo away before third passive hit.","respect":"W stun, passive burst, R rewind","kill":"Commit after his R is spent or his shadow is far from safety.","team":"Do not chase his rewind into fog; switch targets if needed."};
+akaliGuides["Taliyah"]={"quick":"Never dash through active Unraveled Earth.","trade":"Use Q and passive spacing until E expires; dodge W sideways.","respect":"E anti-dash, W displacement","kill":"Punish after E expires, especially if W is also down.","team":"Enter from a flank outside her E zone."};
+katarinaGuides["Taliyah"]={"quick":"Never dash through active Unraveled Earth.","trade":"Avoid Shunpo across E; use Q to farm until the zone is gone.","respect":"E anti-dash, W displacement","kill":"Punish after E expires, especially if W is also down.","team":"Enter from a flank outside her E zone."};
+akaliGuides["Lux"]={"quick":"Trade around binding rather than shield.","trade":"Use minion cover carefully: Q can hit two targets. Punish missed Q.","respect":"Q root, E slow, W shield","kill":"Commit after Q misses and avoid standing in E.","team":"Flank after binding is used; avoid grouped R angles."};
+katarinaGuides["Lux"]={"quick":"Trade around binding rather than shield.","trade":"Shunpo sideways to avoid Q; use dagger pressure after it misses.","respect":"Q root, E slow, W shield","kill":"Commit after Q misses and avoid standing in E.","team":"Flank after binding is used; avoid grouped R angles."};
+akaliGuides["Cassiopeia"]={"quick":"Avoid poison and never enter through Miasma.","trade":"Short Q trades after her Q misses; disengage before repeated E.","respect":"W grounding, Q poison, R stun","kill":"Punish missed Q and spent W; turn away from R if possible.","team":"Enter outside W and avoid facing her during R."};
+katarinaGuides["Cassiopeia"]={"quick":"Avoid poison and never enter through Miasma.","trade":"Use Shunpo before W lands; avoid extended trades while poisoned.","respect":"W grounding, Q poison, R stun","kill":"Punish missed Q and spent W; turn away from R if possible.","team":"Enter outside W and avoid facing her during R."};
+akaliGuides["Azir"]={"quick":"Avoid soldier zones and track his escape.","trade":"Trade outside soldier range after Q moves them away.","respect":"E dash, R displacement, soldier autos","kill":"Look for short windows after Q; commit only if E/R cannot deny you.","team":"Flank outside soldier zones and wait for R."};
+katarinaGuides["Azir"]={"quick":"Avoid soldier zones and track his escape.","trade":"Farm safely with Q; punish when soldiers are displaced and E is unavailable.","respect":"E dash, R displacement, soldier autos","kill":"Look for short windows after Q; commit only if E/R cannot deny you.","team":"Flank outside soldier zones and wait for R."};
 function analyze(){
   const own=state.own, lane=state.lane, enemies=state.enemies.filter(Boolean), tags=new Set(enemies.flatMap(n=>known[n]?.tags||[]));
   const rune=runeLogic[own], genericLane=lane?known[lane]?.lane||`${lane}: identify the opponent's key crowd-control or defensive cooldown before committing. Use short trades until a clear cooldown or positioning mistake creates an all-in window.`:"No lane opponent entered. Add your direct opponent for precise lane trading notes.";
