@@ -40,8 +40,8 @@ function renderEnemies(){
   $("#enemyGrid").innerHTML = state.enemies.map((name,i)=>`<div class="enemy-slot ${name?"filled":""}"><span class="slot-num">ENEMY ${i+1}</span>${name?`<span class="slot-name">${safe(name)}</span><label class="lane-toggle"><input type="checkbox" data-lane-index="${i}" ${state.lane===name?"checked":""}><span>My lane</span></label><button type="button" aria-label="Remove ${safe(name)}" data-remove="${i}">×</button>`:"<span>Empty slot</span>"}</div>`).join("");
   const count=state.enemies.filter(Boolean).length;
   $("#selectedCount").textContent = count + " of 5 enemy champions selected · " + (state.lane ? "Lane: " + state.lane : "Mark your lane opponent");
-  $("[data-lane-index]").forEach(input=>input.addEventListener("change",()=>{const name=state.enemies[Number(input.dataset.laneIndex)];state.lane=input.checked?name:"";renderEnemies();}));
-  $("[data-remove]").forEach(b=>b.addEventListener("click",()=>{const i=Number(b.dataset.remove),removed=state.enemies[i];state.enemies[i]="";if(state.lane===removed)state.lane="";renderEnemies();}));
+  $$("[data-lane-index]").forEach(input=>input.addEventListener("change",()=>{const name=state.enemies[Number(input.dataset.laneIndex)];state.lane=input.checked?name:"";renderEnemies();}));
+  $$("[data-remove]").forEach(b=>b.addEventListener("click",()=>{const i=Number(b.dataset.remove),removed=state.enemies[i];state.enemies[i]="";if(state.lane===removed)state.lane="";renderEnemies();}));
 }
 function setupSearch(inputSel,boxSel,onPick,exclude=()=>[]){
   const input=$(inputSel), box=$(boxSel);
