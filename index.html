@@ -30,20 +30,14 @@
         <button class="champ-tab" data-own="Katarina">Katarina <small>MID</small></button>
         <button class="champ-tab" data-own="Thresh">Thresh <small>SUPPORT</small></button>
       </div>
-      <div class="field-row">
-        <label for="laneOpponent">Lane opponent <span>Optional but recommended</span></label>
-        <div class="search-wrap">
-          <input id="laneOpponent" type="search" autocomplete="off" placeholder="Type a champion name…">
-          <div class="suggestions" id="laneSuggestions"></div>
-        </div>
-      </div>
+      <p class="selection-help">Add your opponents below, then check <strong>My lane</strong> on the champion you're directly facing.</p>
     </section>
 
     <section class="panel">
       <div class="section-head"><div><span class="step">02</span><h2>Enemy team</h2></div><span class="hint">Add picks as they lock in</span></div>
       <div class="enemy-grid" id="enemyGrid"></div>
       <div class="field-row compact">
-        <label for="enemySearch">Add enemy champion</label>
+        <label for="enemySearch">Search and add an enemy champion</label>
         <div class="search-wrap">
           <input id="enemySearch" type="search" autocomplete="off" placeholder="Search champion…">
           <div class="suggestions" id="enemySuggestions"></div>
@@ -57,7 +51,7 @@
       <div>
         <div class="eyebrow">MATCHUP INTELLIGENCE</div>
         <h2>Build my game plan</h2>
-        <p>Combine your lane matchup with the enemy team's crowd control, damage, and engage threats.</p>
+        <p>Use your marked lane opponent for matchup advice and all five picks for full-draft strategy.</p>
       </div>
       <button class="primary" id="analyzeBtn">Analyze draft <span>↗</span></button>
     </section>
