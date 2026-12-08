@@ -222,7 +222,7 @@ function analyze(){
   
   const missing=enemies.filter(n=>!known[n]);if(missing.length)$("#threatBody").innerHTML+="<p>Threat profile not yet curated: "+safe(missing.join(", "))+"</p>";
   $("#guideStatus").textContent=(guide?"Detailed matchup guide. ":"General fallback — dedicated matchup guide not yet available. ")+"Rune pages are curated recommendations, not live patch-verified statistics.";
-  $("#results").hidden=false;$("#results").scrollIntoView({behavior:"smooth",block:"start"});
+  $("#results").hidden=false;document.querySelector("#runeBody").closest("details").open=true;document.querySelector("#tradeBody").closest("details").open=true;$("#results").scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function loadRoster(){
   state.champions=FALLBACK;
