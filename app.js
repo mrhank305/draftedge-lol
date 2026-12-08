@@ -68,16 +68,17 @@ function renderEnemies(){
   $$("[data-lane-index]").forEach(input=>input.addEventListener("change",()=>{const name=state.enemies[Number(input.dataset.laneIndex)];state.lane=input.checked?name:"";renderEnemies();}));
   $$("[data-remove]").forEach(b=>b.addEventListener("click",()=>{const i=Number(b.dataset.remove),removed=state.enemies[i];state.enemies[i]="";if(state.lane===removed)state.lane="";renderEnemies();}));
 }
+let recent=[];try{recent=JSON.parse(localStorage.getItem("draftedge-recent")||"[]");if(!Array.isArray(recent))recent=[];}catch{}
 function setupSearch(inputSel,boxSel,onPick,exclude=()=>[]){
   const input=$(inputSel), box=$(boxSel);
   function show(){
     const q=input.value.trim().toLowerCase();
-    if(!q){box.classList.remove("open");box.innerHTML="";return;}
+    
     const roster=state.champions.length?state.champions:FALLBACK;
-    const matches=roster.filter(n=>n.toLowerCase().includes(q)&&!exclude().includes(n)).slice(0,7);
+    const matches=(q?[...roster].sort((a,b)=>Number(b.toLowerCase().startsWith(q))-Number(a.toLowerCase().startsWith(q))||Number(recent.includes(b))-Number(recent.includes(a))):recent).filter(n=>roster.includes(n)&&n.toLowerCase().includes(q)&&!exclude().includes(n)).slice(0,7);if(!q&&!matches.length){box.classList.remove("open");return;}
     box.innerHTML=matches.length?matches.map(n=>`<button class="suggestion" type="button" data-name="${safe(n)}">${safe(n)}</button>`).join(""):`<div class="suggestion">No champion found</div>`;
     box.classList.add("open");
-    box.querySelectorAll("[data-name]").forEach(b=>b.addEventListener("click",()=>{onPick(b.dataset.name);input.value="";box.classList.remove("open");box.innerHTML="";}));
+    box.querySelectorAll("[data-name]").forEach(b=>b.addEventListener("click",()=>{recent=[b.dataset.name,...recent.filter(n=>n!==b.dataset.name)].slice(0,15);try{localStorage.setItem("draftedge-recent",JSON.stringify(recent));}catch{}onPick(b.dataset.name);input.value="";box.classList.remove("open");box.innerHTML="";}));
   }
   input.addEventListener("input",show);
   input.addEventListener("focus",show);
@@ -89,7 +90,7 @@ function exactRunes(own,lane,enemies){
   const poke=["Vex","Syndra","Malzahar","Lissandra","Annie","Xerath","Lux","Orianna","Viktor","Hwei","Azir","Vel'Koz","Ziggs","Cassiopeia"].includes(lane);
   const melee=["Zed","Fizz","Yasuo","Yone","Akali","Katarina","Talon","Galio","Irelia","Sylas","Pantheon"].includes(lane);
   const supportPoke=["Morgana","Lulu","Janna","Lux","Zyra","Karma","Nami","Seraphine","Xerath","Vel'Koz"].includes(lane)||enemies.some(n=>["Caitlyn","Varus","Ashe","Miss Fortune"].includes(n));
-  const resolve=["Resolve",poke||supportPoke?"Second Wind":melee?"Bone Plating":"Second Wind","Overgrowth"];
+  const resolve=["Resolve",poke?"Second Wind":melee?"Bone Plating":"Second Wind","Overgrowth"];
   const precision=(key)=>["Precision",key,own==="Akali"?"Presence of Mind":"Triumph",own==="Akali"?"Legend: Haste":"Legend: Alacrity","Last Stand"];
   const domination=["Domination","Electrocute","Sudden Impact","Grisly Mementos","Ultimate Hunter"];
   const page=(primary,secondary,shards)=>'<p><strong>'+primary[0]+' — '+primary[1]+'</strong><br>'+primary.slice(2).join(' · ')+'</p><p><strong>'+secondary[0]+' — Secondary</strong><br>'+secondary.slice(1).join(' · ')+'</p><p><strong>Stat shards</strong><br>'+shards.join(' · ')+'</p>';
@@ -138,6 +139,13 @@ threshGuides["Soraka"]={"quick":"Threaten Soraka before her healing wins extende
 threshGuides["Rell"]={"quick":"Save Flay for her mounted engage.","trade":"Keep spacing from ADC and interrupt her approach with Flay.","respect":"W knockup, Q stun and R pull.","kill":"Counter-engage after W misses; check ADC follow-up.","team":"Spread out and lantern allies away from her engage."};
 threshGuides["Zyra"]={"quick":"Avoid fighting inside established plants.","trade":"Use brush pressure and bait E before walking up; clear plants safely.","respect":"E root, plant damage and R knockup.","kill":"Engage after E misses and outside her plant zone.","team":"Approach from fog; save lantern for allies trapped in her zone."};
 
+const cooldownKeys={"Ahri":"E Charm","Vex":"Gloom fear","Syndra":"E Scatter the Weak","Zed":"W Living Shadow","Fizz":"E Playful/Trickster","Galio":"W taunt / E knockup","Malzahar":"R suppression","Veigar":"E cage","Twisted Fate":"W Gold Card","Lissandra":"W root / R","Yasuo":"W Wind Wall","Yone":"Q3 / E return","Sylas":"E2 chains","Orianna":"R Shockwave","LeBlanc":"W Distortion / E chain","Diana":"W shield / R","Irelia":"E stun","Kassadin":"Q interrupt","Viktor":"W Gravity Field","Blitzcrank":"Q hook","Nautilus":"Q hook / R","Leona":"E / R","Morgana":"E Black Shield / Q","Rakan":"W knockup","Pyke":"Q / E","Lulu":"W Polymorph","Janna":"Q tornado / R","Alistar":"W-Q combo","Braum":"E shield / Q","Karma":"Mantra Q / E","Soraka":"E silence","Rell":"W engage","Zyra":"E root / R","Poppy":"W anti-dash","Taliyah":"E anti-dash","Vi":"R lockdown","Nocturne":"R dive","Warwick":"R suppression"};
+const adcNotes={"Caitlyn":"Respect trap chains and range. Use brush and wave cover; avoid walking straight into her traps.","Jinx":"Punish immobility before she gets a reset. Flay her approach and avoid chompers.","Draven":"Avoid extended early auto trades; hook his axe landing spot when safe.","Samira":"Bait her projectile-blocking W before Q; hold Flay to interrupt her ultimate.","Xayah":"Track feather lines and her untargetable R before committing.","Ezreal":"Bait Arcane Shift before hook; use minions against Q poke.","Kai'Sa":"Save Flay for her dive and avoid isolated targets with plasma stacks.","Lucian":"Punish his dash cooldown; respect short burst trades.","Ashe":"Use brush to break auto spacing and respect her R engage.","Varus":"Avoid poke lanes and R chains; look for a side-angle hook.","Miss Fortune":"Spread from your ADC and interrupt Bullet Time with Q or E.","Jhin":"Punish reload windows and avoid W follow-up after allied damage.","Kalista":"Use Flay to disrupt her movement; respect her support's ultimate engage.","Vayne":"Avoid walls and hold Flay for her tumble or dive.","Tristana":"Flay Rocket Jump when possible; disengage before her bomb stacks."};
+function tacticalExtras(own,lane,enemies){
+ const gate=cooldownKeys[lane]||"the opponent's main defensive or control spell";
+ const combo=own==="Akali"?["Short trade: Q → passive auto → Q if energy and spacing allow.","Commit: R1 → E1 → E2 → Q → R2 when lethal; adapt to target movement and energy."]:own==="Katarina"?["Short trade: Q → E to dagger → auto → E out when reset is ready.","Commit: E → W → Q → R after interrupts are spent → collect dagger and use E resets."]:["Catch: Q → wait for follow-up → Q2 only if safe → E → R.","Counter-engage: E the diver → Q during their restricted movement → W to reposition your carry."];
+ return '<p><strong>Cooldown to track:</strong> '+safe(gate)+'</p><p><strong>Example sequences</strong></p><ul>'+combo.map(x=>'<li>'+safe(x)+'</li>').join('')+'</ul>';
+}
 function analyze(){
   const own=state.own, lane=state.lane, enemies=state.enemies.filter(Boolean), tags=new Set(enemies.flatMap(n=>known[n]?.tags||[]));
   const rune=runeLogic[own], genericLane=lane?known[lane]?.lane||`${lane}: identify the opponent's key crowd-control or defensive cooldown before committing. Use short trades until a clear cooldown or positioning mistake creates an all-in window.`:"No lane opponent entered. Add your direct opponent for precise lane trading notes.";
@@ -149,10 +157,13 @@ function analyze(){
   $("#quickRead").textContent=guide?guide.quick:own==="Akali"?"Use short trades, preserve an exit tool, and commit after the opponent's key control spell is used.":own==="Katarina"?"Track enemy interrupts before entering; your reset window starts after the first target falls.":"Choose whether this draft needs you to engage or peel, then save the right tool for that job.";
   $("#runeBody").innerHTML=exactRunes(own,lane,enemies);
   $("#tradeBody").innerHTML=guide?safe(guide.trade):`<p>${safe(genericLane)}</p><ul>${laneTips.map(x=>`<li>${safe(x)}</li>`).join("")}</ul>`;
+  $("#tradeBody").innerHTML+=tacticalExtras(own,lane,enemies);
   $("#respectBody").innerHTML=guide?safe(guide.respect):`<ul>${danger.map(x=>`<li>${safe(x)}</li>`).join("")}</ul>`;
   $("#killBody").textContent=guide?guide.kill:"Look for a window after the opponent spends a key defensive or crowd-control cooldown. Avoid committing without an exit route.";
   $("#strategyBody").innerHTML=guide?safe(guide.team):`<ul>${plan.map(x=>`<li>${safe(x)}</li>`).join("")}</ul>`;
   $("#threatBody").innerHTML=`<ul>${danger.map(x=>`<li>${safe(x)}</li>`).join("")}</ul>${enemies.filter(n=>known[n]?.note||known[n]?.lane).map(n=>`<p><strong>${safe(n)}</strong>: ${safe(known[n].note||known[n].lane)}</p>`).join("")}${enemies.length?`<div class="callout">Enemy picks: ${safe(enemies.join(", "))}</div>`:""}`;
+  if(own==="Thresh"){const adcs=enemies.filter(n=>adcNotes[n]);if(adcs.length)$("#strategyBody").innerHTML+="<p><strong>Potential enemy bot carry</strong></p>"+adcs.map(n=>"<p><strong>"+safe(n)+":</strong> "+safe(adcNotes[n])+"</p>").join("");}
+  $("#threatBody").innerHTML+=enemies.filter(n=>cooldownKeys[n]).map(n=>"<p><strong>"+safe(n)+" — track:</strong> "+safe(cooldownKeys[n])+"</p>").join("");
   $("#guideStatus").textContent=(guide?"Detailed matchup guide. ":"General fallback — dedicated matchup guide not yet available. ")+"Rune pages are curated recommendations, not live patch-verified statistics.";
   $("#results").hidden=false;$("#results").scrollIntoView({behavior:"smooth",block:"start"});
 }
