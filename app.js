@@ -1,6 +1,6 @@
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
-const state = { own: "Akali", lane: "", enemies: ["", "", "", "", ""], champions: [...FALLBACK] };
+const state = { own: "Akali", lane: "", enemies: ["", "", "", "", ""], champions: [] };
 const FALLBACK = ["Aatrox","Ahri","Akali","Akshan","Alistar","Amumu","Anivia","Annie","Aphelios","Ashe","Aurelion Sol","Azir","Bard","Bel'Veth","Blitzcrank","Brand","Braum","Briar","Caitlyn","Camille","Cassiopeia","Cho'Gath","Corki","Darius","Diana","Dr. Mundo","Draven","Ekko","Elise","Evelynn","Ezreal","Fiddlesticks","Fiora","Fizz","Galio","Gangplank","Garen","Gnar","Gragas","Graves","Gwen","Hecarim","Heimerdinger","Hwei","Illaoi","Irelia","Ivern","Janna","Jarvan IV","Jax","Jayce","Jhin","Jinx","K'Sante","Kai'Sa","Kalista","Karma","Karthus","Kassadin","Katarina","Kayle","Kayn","Kennen","Kha'Zix","Kindred","Kled","Kog'Maw","LeBlanc","Lee Sin","Leona","Lillia","Lissandra","Lucian","Lulu","Lux","Malphite","Malzahar","Maokai","Master Yi","Mel","Milio","Miss Fortune","Mordekaiser","Morgana","Naafiri","Nami","Nasus","Nautilus","Neeko","Nidalee","Nilah","Nocturne","Nunu & Willump","Olaf","Orianna","Ornn","Pantheon","Poppy","Pyke","Qiyana","Quinn","Rakan","Rammus","Rek'Sai","Rell","Renata Glasc","Renekton","Rengar","Riven","Rumble","Ryze","Samira","Sejuani","Senna","Seraphine","Sett","Shaco","Shen","Shyvana","Singed","Sion","Sivir","Skarner","Smolder","Sona","Soraka","Swain","Sylas","Syndra","Tahm Kench","Taliyah","Talon","Taric","Teemo","Thresh","Tristana","Trundle","Tryndamere","Twisted Fate","Twitch","Udyr","Urgot","Varus","Vayne","Veigar","Vel'Koz","Vex","Vi","Viego","Viktor","Vladimir","Volibear","Warwick","Wukong","Xayah","Xerath","Xin Zhao","Yasuo","Yone","Yorick","Yuumi","Zac","Zed","Zeri","Ziggs","Zilean","Zoe","Zyra"];
 const known = {
   "Syndra": {tags:["ranged","burst","hardCC"], lane:"Syndra's E is the key control spell. Respect its stun angle, especially when spheres are already on the ground. Her range makes careless Q approaches expensive."},
@@ -48,7 +48,8 @@ function setupSearch(inputSel,boxSel,onPick,exclude=()=>[]){
   function show(){
     const q=input.value.trim().toLowerCase();
     if(!q){box.classList.remove("open");box.innerHTML="";return;}
-    const matches=state.champions.filter(n=>n.toLowerCase().includes(q)&&!exclude().includes(n)).slice(0,7);
+    const roster=state.champions.length?state.champions:FALLBACK;
+    const matches=roster.filter(n=>n.toLowerCase().includes(q)&&!exclude().includes(n)).slice(0,7);
     box.innerHTML=matches.length?matches.map(n=>`<button class="suggestion" type="button" data-name="${safe(n)}">${safe(n)}</button>`).join(""):`<div class="suggestion">No champion found</div>`;
     box.classList.add("open");
     box.querySelectorAll("[data-name]").forEach(b=>b.addEventListener("click",()=>{onPick(b.dataset.name);input.value="";box.classList.remove("open");box.innerHTML="";}));
