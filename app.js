@@ -84,6 +84,38 @@ function setupSearch(inputSel,boxSel,onPick,exclude=()=>[]){
   document.addEventListener("click",e=>{if(!e.target.closest(".search-wrap"))box.classList.remove("open");});
 }
 function setOwn(name){state.own=name;$$("[data-own]").forEach(b=>b.classList.toggle("active",b.dataset.own===name));}
+function exactRunes(own,lane,enemies){
+  const tanks=enemies.filter(n=>known[n]?.tags?.includes("tank")).length;
+  const poke=["Vex","Syndra","Malzahar","Lissandra","Annie","Xerath","Lux","Orianna","Viktor","Hwei","Azir","Vel'Koz","Ziggs","Cassiopeia"].includes(lane);
+  const melee=["Zed","Fizz","Yasuo","Yone","Akali","Katarina","Talon","Galio","Irelia","Sylas","Pantheon"].includes(lane);
+  const supportPoke=["Morgana","Lulu","Janna","Lux","Zyra","Karma","Nami","Seraphine","Xerath","Vel'Koz"].includes(lane)||enemies.some(n=>["Caitlyn","Varus","Ashe","Miss Fortune"].includes(n));
+  const resolve=["Resolve",poke||supportPoke?"Second Wind":melee?"Bone Plating":"Second Wind","Overgrowth"];
+  const precision=(key)=>["Precision",key,own==="Akali"?"Presence of Mind":"Triumph",own==="Akali"?"Legend: Haste":"Legend: Alacrity","Last Stand"];
+  const domination=["Domination","Electrocute","Sudden Impact","Grisly Mementos","Ultimate Hunter"];
+  const page=(primary,secondary,shards)=>'<p><strong>'+primary[0]+' — '+primary[1]+'</strong><br>'+primary.slice(2).join(' · ')+'</p><p><strong>'+secondary[0]+' — Secondary</strong><br>'+secondary.slice(1).join(' · ')+'</p><p><strong>Stat shards</strong><br>'+shards.join(' · ')+'</p>';
+  const shards=["Adaptive Force","Adaptive Force",poke||melee?"Flat Health":"Scaling Health"];
+  let main,alt,why,condition;
+  if(own==="Thresh"){
+    const guardian=["Resolve","Guardian","Font of Life",supportPoke?"Second Wind":"Bone Plating","Revitalize"];
+    const aftershock=["Resolve","Aftershock","Font of Life",supportPoke?"Second Wind":"Bone Plating","Unflinching"];
+    const secondary=["Inspiration","Hextech Flashtraption","Cosmic Insight"];
+    const ss=["Ability Haste","Scaling Health","Flat Health"];
+    main=page(supportPoke?guardian:aftershock,secondary,ss);alt=page(supportPoke?aftershock:guardian,secondary,ss);
+    why=supportPoke?"Guardian protects your carry against repeated pressure.":"Aftershock gives durability when your crowd control starts a fight.";
+    condition=supportPoke?"Use Aftershock if you can reliably force engages.":"Use Guardian when protecting your carry matters more than initiating.";
+  }else{
+    const sustain=own==="Akali"&&poke;
+    const extended=tanks>=2||["Galio","Yasuo","Yone","Sylas","Irelia","Akali"].includes(lane);
+    const key=sustain?"Fleet Footwork":extended?"Conqueror":"Electrocute";
+    const secondary=resolve;
+    main=page(key==="Electrocute"?domination:precision(key),secondary,shards);
+    const alternative=key==="Conqueror"?"Electrocute":"Conqueror";
+    alt=page(alternative==="Electrocute"?domination:precision(alternative),secondary,shards);
+    why=key==="Fleet Footwork"?"Prioritize sustain against ranged lane pressure.":key==="Conqueror"?"Favor extended fights against durable targets.":"Punish short openings with burst damage.";
+    condition=alternative==="Conqueror"?"Switch to Conqueror if extended skirmishes or multiple durable enemies matter more than lane burst.":"Switch to Electrocute if the enemy draft is mostly squishy and short burst windows decide fights.";
+  }
+  return '<p><strong>Recommended rune page</strong></p>'+main+'<p>'+why+'</p><details><summary>Alternative rune page</summary><p>'+condition+'</p>'+alt+'</details>';
+}
 function analyze(){
   const own=state.own, lane=state.lane, enemies=state.enemies.filter(Boolean), tags=new Set(enemies.flatMap(n=>known[n]?.tags||[]));
   const rune=runeLogic[own], genericLane=lane?known[lane]?.lane||`${lane}: identify the opponent's key crowd-control or defensive cooldown before committing. Use short trades until a clear cooldown or positioning mistake creates an all-in window.`:"No lane opponent entered. Add your direct opponent for precise lane trading notes.";
@@ -93,13 +125,13 @@ function analyze(){
   const guide=own==="Akali"?akaliGuides[lane]:own==="Katarina"?katarinaGuides[lane]:threshGuides[lane];
   $("#resultTitle").textContent=`${own} vs. ${lane||"unknown lane matchup"}`;
   $("#quickRead").textContent=guide?guide.quick:own==="Akali"?"Use short trades, preserve an exit tool, and commit after the opponent's key control spell is used.":own==="Katarina"?"Track enemy interrupts before entering; your reset window starts after the first target falls.":"Choose whether this draft needs you to engage or peel, then save the right tool for that job.";
-  $("#runeBody").innerHTML=guide?safe(guide.rune):`<p>${safe(rune.short)}</p><p>${safe(rune.detail)}</p>`;
+  $("#runeBody").innerHTML=exactRunes(own,lane,enemies);
   $("#tradeBody").innerHTML=guide?safe(guide.trade):`<p>${safe(genericLane)}</p><ul>${laneTips.map(x=>`<li>${safe(x)}</li>`).join("")}</ul>`;
   $("#respectBody").innerHTML=guide?safe(guide.respect):`<ul>${danger.map(x=>`<li>${safe(x)}</li>`).join("")}</ul>`;
   $("#killBody").textContent=guide?guide.kill:"Look for a window after the opponent spends a key defensive or crowd-control cooldown. Avoid committing without an exit route.";
   $("#strategyBody").innerHTML=guide?safe(guide.team):`<ul>${plan.map(x=>`<li>${safe(x)}</li>`).join("")}</ul>`;
   $("#threatBody").innerHTML=`<ul>${danger.map(x=>`<li>${safe(x)}</li>`).join("")}</ul>${enemies.length?`<div class="callout">Enemy picks: ${safe(enemies.join(", "))}</div>`:""}`;
-  $("#guideStatus").textContent="Matchup notes are tactical guidance, not live win-rate data. Rune choices are decision frameworks; verify exact runes and patch changes before locking.";
+  $("#guideStatus").textContent="Matchup notes are tactical guidance, not live win-rate data. Rune pages are curated recommendations, not live patch-verified statistics.";
   $("#results").hidden=false;$("#results").scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function loadRoster(){
