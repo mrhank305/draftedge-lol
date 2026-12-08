@@ -84,7 +84,7 @@ function compareMid(lane,enemies){
  return {pick,ak,kat,reasons:reasons.sort((a,b)=>b.weight-a.weight).slice(0,3).map(x=>x.msg)};
 }
 function renderMidComparison(){
- const el=$("#midComparison");if(!el)return;
+ const el=$("#midComparison");if(!el)return;el.hidden=state.own==="Thresh";if(el.hidden)return;
  const enemies=state.enemies.filter(Boolean);
  if(!enemies.length){el.innerHTML="<strong>Live mid pick comparison</strong><p>Add enemy champions to compare Akali and Katarina.</p>";return;}
  const c=compareMid(state.lane,enemies);
@@ -114,7 +114,7 @@ function setupSearch(inputSel,boxSel,onPick,exclude=()=>[]){
   input.addEventListener("focus",show);
   document.addEventListener("click",e=>{if(!e.target.closest(".search-wrap"))box.classList.remove("open");});
 }
-function setOwn(name){state.own=name;$$("[data-own]").forEach(b=>b.classList.toggle("active",b.dataset.own===name));}
+function setOwn(name){state.own=name;$("[data-own]").forEach(b=>b.classList.toggle("active",b.dataset.own===name));}
 const reducibleCC=new Set(["Ahri","Amumu","Anivia","Annie","Ashe","Bard","Braum","Cassiopeia","Elise","Evelynn","Fiddlesticks","Galio","Irelia","Jax","Jhin","Karma","Kennen","LeBlanc","Leona","Lillia","Lissandra","Lulu","Lux","Maokai","Morgana","Nasus","Neeko","Nocturne","Pantheon","Pyke","Rammus","Renekton","Riven","Ryze","Sejuani","Seraphine","Shen","Sona","Syndra","Taric","Twisted Fate","Udyr","Varus","Veigar","Vex","Viego","Viktor","Volibear","Xayah","Xerath","Zilean","Zoe","Zyra"]);
 function draftPriority(own,enemies){
  const groups=[
@@ -126,6 +126,7 @@ function draftPriority(own,enemies){
  const visible=groups.filter(([label,n])=>n.length&&(own==="Thresh"||label!=="Dive threats"));
  const advice=own==="Thresh"?(groups[3][1].length>=2?"Default to protecting your carry; keep Flay and lantern available until the dive commits.":"Look for picks when enemy peel is spent; keep an exit for your carry."):(groups[0][1].length>=3?"Delay entry until the most reliable lockdown is committed. Do not spend mobility just to reach the frontline.":groups[1][1].length?"Force defensive cooldowns before committing to a carry.":"Look for isolated carries and side angles; avoid unnecessary frontline damage.");
  return "<p><strong>Draft priority:</strong> "+safe(advice)+"</p>"+visible.map(([label,n])=>"<p><strong>"+safe(label)+":</strong> "+safe(n.join(", "))+"</p>").join("");
+  renderMidComparison();
 }
 function summonerAdvice(own,lane,enemies){
  const healing=["Aatrox","Briar","Dr. Mundo","Fiora","Illaoi","Nasus","Olaf","Soraka","Swain","Sylas","Vladimir","Warwick","Yuumi","Zac"];
