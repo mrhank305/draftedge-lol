@@ -114,7 +114,7 @@ function setupSearch(inputSel,boxSel,onPick,exclude=()=>[]){
   input.addEventListener("focus",show);
   document.addEventListener("click",e=>{if(!e.target.closest(".search-wrap"))box.classList.remove("open");});
 }
-function setOwn(name){state.own=name;$$("[data-own]").forEach(b=>b.classList.toggle("active",b.dataset.own===name));renderMidComparison();}
+function setOwn(name){state.own=name;const style=$("#katStyleWrap");if(style)style.hidden=name!=="Katarina";$$("[data-own]").forEach(b=>b.classList.toggle("active",b.dataset.own===name));renderMidComparison();}
 const reducibleCC=new Set(["Ahri","Amumu","Anivia","Annie","Ashe","Bard","Braum","Cassiopeia","Elise","Evelynn","Fiddlesticks","Galio","Irelia","Jax","Jhin","Karma","Kennen","LeBlanc","Leona","Lillia","Lissandra","Lulu","Lux","Maokai","Morgana","Nasus","Neeko","Nocturne","Pantheon","Pyke","Rammus","Renekton","Riven","Ryze","Sejuani","Seraphine","Shen","Sona","Syndra","Taric","Twisted Fate","Udyr","Varus","Veigar","Vex","Viego","Viktor","Volibear","Xayah","Xerath","Zilean","Zoe","Zyra"]);
 function draftPriority(own,enemies){
  const groups=[
@@ -148,7 +148,7 @@ function summonerAdvice(own,lane,enemies){
  }
  return '<div class="callout"><strong>Summoner spells: Flash + '+spell+'</strong><p>'+safe(why)+'</p><p><strong>Alternative:</strong> '+safe(alt)+'</p></div>';
 }
-function exactRunes(own,lane,enemies){
+function exactRunes(own,lane,enemies,style=state.katStyle||'AP'){
   const durable=["Aatrox","Amumu","Braum","Camille","Cho\u0027Gath","Darius","Dr. Mundo","Garen","Gragas","Illaoi","Jarvan IV","Jax","K\u0027Sante","Maokai","Mordekaiser","Nasus","Olaf","Rammus","Renekton","Sejuani","Sett","Shen","Sion","Skarner","Swain","Tahm Kench","Taric","Trundle","Udyr","Volibear","Warwick","Wukong","Xin Zhao","Yorick","Zac"]; const tanks=enemies.filter(n=>known[n]?.tags?.includes("tank")||durable.includes(n)).length;
   const poke=["Vex","Syndra","Malzahar","Lissandra","Annie","Xerath","Lux","Orianna","Viktor","Hwei","Azir","Vel'Koz","Ziggs","Cassiopeia"].includes(lane);
   const melee=["Zed","Fizz","Yasuo","Yone","Akali","Katarina","Talon","Galio","Irelia","Sylas","Pantheon"].includes(lane);
@@ -159,7 +159,16 @@ function exactRunes(own,lane,enemies){
   const page=(primary,secondary,shards)=>'<p><strong>'+primary[0]+' — '+primary[1]+'</strong><br>'+primary.slice(2).join(' · ')+'</p><p><strong>'+secondary[0]+' — Secondary</strong><br>'+secondary.slice(1).join(' · ')+'</p><p><strong>Stat shards</strong><br>'+shards.join(' · ')+'</p>';
   const lockdown=enemies.filter(n=>reducibleCC.has(n)).length; const shards=["Adaptive Force","Adaptive Force",lockdown>=3?"Tenacity and Slow Resist":poke||melee?"Flat Health":"Scaling Health"];
   let main,alt,why,condition;
-  if(own==="Thresh"){
+  if(own==="Katarina"&&style==="AD"){
+    const adShards=["Attack Speed","Adaptive Force",shards[2]];
+    const adPrecision=["Precision","Conqueror","Triumph","Legend: Alacrity",tanks>=2?"Cut Down":"Last Stand"];
+    const defensive=poke||melee||lockdown>=3;
+    const adSecondary=defensive?resolve:["Domination","Sudden Impact","Relentless Hunter"];
+    main=page(adPrecision,adSecondary,adShards);
+    alt=page(adPrecision,defensive?["Domination","Sudden Impact","Relentless Hunter"]:resolve,adShards);
+    why="AD / on-hit: Conqueror and Alacrity favor sustained dagger and auto-attack trades. "+(tanks>=2?"Cut Down helps against high-health targets while they remain above its health threshold. ":"Last Stand rewards close extended fights. ")+(defensive?"Defensive secondary helps survive lane pressure.":"Domination favors aggressive tempo.");
+    condition=defensive?"Use Domination secondary if lane survival is comfortable and you want roaming tempo.":"Use Resolve secondary if lane pressure or lockdown prevents extended trades.";
+  }else if(own==="Thresh"){
     const guardian=["Resolve","Guardian","Font of Life",supportPoke?"Second Wind":"Bone Plating","Revitalize"];
     const aftershock=["Resolve","Aftershock","Font of Life",supportPoke?"Second Wind":"Bone Plating","Unflinching"];
     const secondary=["Inspiration","Hextech Flashtraption","Cosmic Insight"];
@@ -285,6 +294,7 @@ async function loadRoster(){
 $$("[data-own]").forEach(b=>b.addEventListener("click",()=>setOwn(b.dataset.own)));
 setupSearch("#enemySearch","#enemySuggestions",n=>{const i=state.enemies.findIndex(x=>!x);if(i<0){$("#selectedCount").textContent="All five enemy slots are filled.";return;}state.enemies[i]=n;renderEnemies();},()=>state.enemies);
 $("#clearDraft").addEventListener("click",()=>{state.enemies=["","","","",""];state.lane="";renderEnemies();});
+$("#katStyle").addEventListener("change",()=>{state.katStyle=$("#katStyle").value;if(state.own==="Katarina"&&!$("#results").hidden){const enemies=state.enemies.filter(Boolean);$("#runeBody").innerHTML=exactRunes(state.own,state.lane,enemies)+summonerAdvice(state.own,state.lane,enemies);}});
 $("#analyzeBtn").addEventListener("click",analyze);
 $("#editDraft").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
 setOwn("Akali");renderEnemies();loadRoster();
